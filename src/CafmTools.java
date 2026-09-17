@@ -13,7 +13,6 @@ import java.io.BufferedReader;
 import java.io.InputStreamReader;
 import java.io.InputStream;
 import java.io.DataOutputStream;
-//import java.io.OutputStreamWriter;
 import java.io.IOException;
 import java.util.Base64;
 import java.io.File;
@@ -40,12 +39,21 @@ protected static HttpURLConnection http;
 	//--------------------------------------
 	public static void help() {
 		System.out.println("HELP");
+		System.out.println("");
 		System.out.println("facilities pull devices [date] (1)");
 		System.out.println("facilities pull trash");
 		System.out.println("facilities pull log");
 		System.out.println("facilities pull identifiers");
 		System.out.println("facilities pull checkliste [id] (2)");
 		System.out.println("facilities push devices [path]");
+		System.out.println("");
+		System.out.println("rooms pull devices [date] (1)");
+		System.out.println("rooms pull trash");
+		System.out.println("rooms pull log");
+		System.out.println("rooms pull identifiers");
+		System.out.println("rooms pull checkliste [id] (2)");
+		System.out.println("rooms push devices [path]");
+		System.out.println("");
 		System.out.println("returnObject (3)");
 		System.out.println("");
 		System.out.println("(1) 2025-12-30 or 0 to return all");
@@ -65,6 +73,7 @@ protected static HttpURLConnection http;
 		settings = new CafmToolsSettings().get();
 		if(args.length > 0) {
 			switch (args[0]) {
+
 				case "facilities":
 					if(args.length > 1) {
 						switch (args[1]) {
@@ -120,6 +129,63 @@ protected static HttpURLConnection http;
 						help();
 					}
 				break;
+
+				case "rooms":
+					if(args.length > 1) {
+						switch (args[1]) {
+							case "pull":
+								if(args.length > 2) {
+									switch (args[2]) {
+										case "devices":
+											String date = "0";
+											if(args.length > 3) {
+												date = args[3];
+											}
+											rooms.pull.devices(date);
+										break;
+										case "trash":
+											rooms.pull.trash();
+										break;
+										case "log":
+											rooms.pull.log();
+										break;
+										case "identifiers":
+											rooms.pull.identifiers();
+										break;
+										case "checkliste":
+											if(args.length > 3) {
+												rooms.pull.checkliste(args[3]);
+											} else { help(); }
+										break;
+										default: help(); break;
+									}
+								} else {
+									help();
+								}
+							break;
+							case "push":
+								if(args.length > 2) {
+									switch (args[2]) {
+										case "devices":
+											String path = "0";
+											if(args.length > 3) {
+												path = args[3];
+											}
+											rooms.push.devices(path);
+										break;
+										default: help(); break;
+									}
+								} else {
+									help();
+								}
+							break;
+							default: help(); break;
+						}
+					} else {
+						help();
+					}
+				break;
+
 				case "returnObject": 
 					returnObject = true;
 				break;
@@ -224,7 +290,6 @@ protected static HttpURLConnection http;
 	 */
 	//--------------------------------------
 	public class facilities {
-
 		//--------------------------------------
 		/**
 		 * class pull
@@ -233,7 +298,6 @@ protected static HttpURLConnection http;
 		 */
 		//--------------------------------------
 		public class pull {
-
 			//--------------------------------------
 			/**
 			 * facilities.pull.devices
@@ -245,30 +309,9 @@ protected static HttpURLConnection http;
 			 */
 			//--------------------------------------
 			public static HttpURLConnection devices(String date) {
-				error = null;
-				try {
-					String url = settings.url+"/api.php?plugin="+settings.plugin+"&action=facilities&facilities=export&date="+date;
-					connect(url, 1);
-					if(http != null) {
-						String contentType = http.getHeaderField("Content-Type");
-						if (!"text/csv; charset=utf-8".equals(contentType)) {
-							if(error == null) {
-								error = http2string(http);
-							}
-						} else {
-							if(returnObject == true) {
-								return http;
-							} else {
-								System.out.println(http2string(http));
-							}
-						}
-					}
-				} catch (Exception e) {
-					error = "Error: " + e.getMessage();
-				}
+				pull_devices(date, "facilities");
 				return null;
 			}
-
 			//--------------------------------------
 			/**
 			 * facilities.pull.trash
@@ -279,30 +322,9 @@ protected static HttpURLConnection http;
 			 */
 			//--------------------------------------
 			public static HttpURLConnection trash() {
-				error = null;
-				try {
-					String url = settings.url+"/api.php?plugin="+settings.plugin+"&action=facilities&facilities=trash";
-					connect(url, 1);
-					if(http != null) {
-						String contentType = http.getHeaderField("Content-Type");
-						if (!"text/csv; charset=utf-8".equals(contentType)) {
-							if(error == null) {
-								error = http2string(http);
-							}
-						} else {
-							if(returnObject == true) {
-								return http;
-							} else {
-								System.out.println(http2string(http));
-							}
-						}
-					}
-				} catch (Exception e) {
-					error = "Error: " + e.getMessage();
-				}
+				pull_trash("facilities");
 				return null;
 			}
-
 			//--------------------------------------
 			/**
 			 * facilities.pull.log
@@ -313,30 +335,9 @@ protected static HttpURLConnection http;
 			 */
 			//--------------------------------------
 			public static HttpURLConnection log() {
-				error = null;
-				try {
-					String url = settings.url+"/api.php?plugin="+settings.plugin+"&action=facilities&facilities=log";
-					connect(url, 1);
-					if(http != null) {
-						String contentType = http.getHeaderField("Content-Type");
-						if (!"text/plain; charset=utf-8".equals(contentType)) {
-							if(error == null) {
-								error = http2string(http);
-							}
-						} else {
-							if(returnObject == true) {
-								return http;
-							} else {
-								System.out.println(http2string(http));
-							}
-						}
-					}
-				} catch (Exception e) {
-					error = "Error: " + e.getMessage();
-				}
+				pull_log("facilities");
 				return null;
 			}
-
 			//--------------------------------------
 			/**
 			 * facilities.pull.identifiers
@@ -347,30 +348,9 @@ protected static HttpURLConnection http;
 			 */
 			//--------------------------------------
 			public static HttpURLConnection identifiers() {
-				error = null;
-				try {
-					String url = settings.url+"/api.php?plugin="+settings.plugin+"&action=facilities&facilities=identifiers";
-					connect(url, 1);
-					if(http != null) {
-						String contentType = http.getHeaderField("Content-Type");
-						if (!"text/csv; charset=utf-8".equals(contentType)) {
-							if(error == null) {
-								error = http2string(http);
-							}
-						} else {
-							if(returnObject == true) {
-								return http;
-							} else {
-								System.out.println(http2string(http));
-							}
-						}
-					}
-				} catch (Exception e) {
-					error = "Error: " + e.getMessage();
-				}
+				pull_identifiers("facilities");
 				return null;
 			}
-
 			//--------------------------------------
 			/**
 			 * facilities.pull.checkliste
@@ -382,28 +362,10 @@ protected static HttpURLConnection http;
 			 */
 			//--------------------------------------
 			public static HttpURLConnection checkliste(String id) {
-				error = null;
-				try {
-					String url = settings.url + "/../shorturl/facilities/todos/id/" + id;
-					connect(url, 1);
-					if(http != null) {
-						String contentType = http.getHeaderField("Content-Type");
-						if (!"application/pdf".equals(contentType)) {
-							if(error == null) {
-								error = http2string(http);
-							}
-						} else {
-							return http;
-						}
-					}
-				} catch (Exception e) {
-					error = "Error: " + e.getMessage();
-				}
+				pull_checkliste(id, "facilities");
 				return null;
 			}
-
 		}
-
 		//--------------------------------------
 		/**
 		 * class push
@@ -412,7 +374,6 @@ protected static HttpURLConnection http;
 		 */
 		//--------------------------------------
 		public class push {
-
 			//--------------------------------------
 			/**
 			 * facilities.push.devices
@@ -424,49 +385,347 @@ protected static HttpURLConnection http;
 			 */
 			//--------------------------------------
 			public static HttpURLConnection devices(String path) {
-				error = null;
-				try {
-					String url = settings.url+"/api.php?plugin="+settings.plugin+"&action=facilities&facilities=import";
-					connect(url, 0);
-					if(http != null) {
-
-						File file = new File(path);
-						String mimeType = Files.probeContentType(file.toPath());
-						byte[] fileContent = Files.readAllBytes(file.toPath());
-
-						http.setDoOutput(true);
-						http.addRequestProperty("Content-Type", "multipart/form-data;boundary=*****");
-						DataOutputStream request = new DataOutputStream(http.getOutputStream());
-						request.writeBytes("--*****");
-						request.writeBytes("\r\n");
-						request.writeBytes("Content-Disposition: form-data; name=\"attachment\"; filename=\"facilities.csv\"");
-						request.writeBytes("\r\n");
-						request.writeBytes("Content-Type: "+mimeType);
-						request.writeBytes("\r\n\r\n");
-						request.write(fileContent);
-						request.writeBytes("\r\n");
-						request.writeBytes("--*****--");
-						request.writeBytes("\r\n");
-						request.flush();
-						request.close();
-
-						int status = http.getResponseCode();
-						if(status != 200) {
-							//System.out.println(status);
-							System.out.println(http2string(http));
-							//error = http2string(http);
-						} else {
-							System.out.println(http2string(http));
-						}
-
-					}
-				} catch (Exception e) {
-					error = "Error: " + e.getMessage();
-				}
+				push_devices(path, "facilities");
 				return null;
 			}
-
 		}
 	}
+
+	//--------------------------------------
+	/**
+	 * class rooms
+	 *
+	 * @access public
+	 */
+	//--------------------------------------
+	public class rooms {
+		//--------------------------------------
+		/**
+		 * class pull
+		 *
+		 * @access public
+		 */
+		//--------------------------------------
+		public class pull {
+			//--------------------------------------
+			/**
+			 * rooms.pull.devices
+			 *
+			 * @access public
+			 * @param String date
+			 * @return HttpURLConnection
+			 * @return null
+			 */
+			//--------------------------------------
+			public static HttpURLConnection devices(String date) {
+				pull_devices(date, "rooms");
+				return null;
+			}
+			//--------------------------------------
+			/**
+			 * rooms.pull.trash
+			 *
+			 * @access public
+			 * @return HttpURLConnection
+			 * @return null
+			 */
+			//--------------------------------------
+			public static HttpURLConnection trash() {
+				pull_trash("rooms");
+				return null;
+			}
+			//--------------------------------------
+			/**
+			 * rooms.pull.log
+			 *
+			 * @access public
+			 * @return HttpURLConnection
+			 * @return null
+			 */
+			//--------------------------------------
+			public static HttpURLConnection log() {
+				pull_log("rooms");
+				return null;
+			}
+			//--------------------------------------
+			/**
+			 * rooms.pull.identifiers
+			 *
+			 * @access public
+			 * @return HttpURLConnection
+			 * @return null
+			 */
+			//--------------------------------------
+			public static HttpURLConnection identifiers() {
+				pull_identifiers("rooms");
+				return null;
+			}
+			//--------------------------------------
+			/**
+			 * rooms.pull.checkliste
+			 *
+			 * @access public
+			 * @param String id
+			 * @return HttpURLConnection
+			 * @return null
+			 */
+			//--------------------------------------
+			public static HttpURLConnection checkliste(String id) {
+				pull_checkliste(id, "rooms");
+				return null;
+			}
+		}
+		//--------------------------------------
+		/**
+		 * class push
+		 *
+		 * @access public
+		 */
+		//--------------------------------------
+		public class push {
+			//--------------------------------------
+			/**
+			 * rooms.push.devices
+			 *
+			 * @access public
+			 * @param String path
+			 * @return HttpURLConnection
+			 * @return null
+			 */
+			//--------------------------------------
+			public static HttpURLConnection devices(String path) {
+				push_devices(path, "rooms");
+				return null;
+			}
+		}
+	}
+
+	//--------------------------------------
+	/**
+	 * pull_devices
+	 *
+	 * @access protected
+	 * @param String date
+	 * @param String provider
+	 * @return HttpURLConnection
+	 * @return null
+	 */
+	//--------------------------------------
+	protected static HttpURLConnection pull_devices(String date, String provider) {
+		error = null;
+		try {
+			String url = settings.url+"/api.php?plugin="+settings.plugin+"&action="+provider+"&"+provider+"=export&date="+date;
+			connect(url, 1);
+			if(http != null) {
+				String contentType = http.getHeaderField("Content-Type");
+				if (!"text/csv; charset=utf-8".equals(contentType)) {
+					if(error == null) {
+						error = http2string(http);
+					}
+				} else {
+					if(returnObject == true) {
+						return http;
+					} else {
+						System.out.println(http2string(http));
+					}
+				}
+			}
+		} catch (Exception e) {
+			error = "Error: " + e.getMessage();
+		}
+		return null;
+	}
+
+	//--------------------------------------
+	/**
+	 * pull_trash
+	 *
+	 * @access protected
+	 * @param String provider
+	 * @return HttpURLConnection
+	 * @return null
+	 */
+	//--------------------------------------
+	protected static HttpURLConnection pull_trash(String provider) {
+		error = null;
+		try {
+			String url = settings.url+"/api.php?plugin="+settings.plugin+"&action="+provider+"&"+provider+"=trash";
+			connect(url, 1);
+			if(http != null) {
+				String contentType = http.getHeaderField("Content-Type");
+				if (!"text/csv; charset=utf-8".equals(contentType)) {
+					if(error == null) {
+						error = http2string(http);
+					}
+				} else {
+					if(returnObject == true) {
+						return http;
+					} else {
+						System.out.println(http2string(http));
+					}
+				}
+			}
+		} catch (Exception e) {
+			error = "Error: " + e.getMessage();
+		}
+		return null;
+	}
+
+	//--------------------------------------
+	/**
+	 * pull_log
+	 *
+	 * @access protected
+	 * @param String provider
+	 * @return HttpURLConnection
+	 * @return null
+	 */
+	//--------------------------------------
+	protected static HttpURLConnection pull_log(String provider) {
+		error = null;
+		try {
+			String url = settings.url+"/api.php?plugin="+settings.plugin+"&action="+provider+"&"+provider+"=log";
+			connect(url, 1);
+			if(http != null) {
+				String contentType = http.getHeaderField("Content-Type");
+				if (!"text/plain; charset=utf-8".equals(contentType)) {
+					if(error == null) {
+						error = http2string(http);
+					}
+				} else {
+					if(returnObject == true) {
+						return http;
+					} else {
+						System.out.println(http2string(http));
+					}
+				}
+			}
+		} catch (Exception e) {
+			error = "Error: " + e.getMessage();
+		}
+		return null;
+	}
+
+	//--------------------------------------
+	/**
+	 * pull_identifiers
+	 *
+	 * @access protected
+	 * @param String provider
+	 * @return HttpURLConnection
+	 * @return null
+	 */
+	//--------------------------------------
+	protected static HttpURLConnection pull_identifiers(String provider) {
+		error = null;
+		try {
+			String url = settings.url+"/api.php?plugin="+settings.plugin+"&action="+provider+"&"+provider+"=identifiers";
+			connect(url, 1);
+			if(http != null) {
+				String contentType = http.getHeaderField("Content-Type");
+				if (!"text/csv; charset=utf-8".equals(contentType)) {
+					if(error == null) {
+						error = http2string(http);
+					}
+				} else {
+					if(returnObject == true) {
+						return http;
+					} else {
+						System.out.println(http2string(http));
+					}
+				}
+			}
+		} catch (Exception e) {
+			error = "Error: " + e.getMessage();
+		}
+		return null;
+	}
+
+	//--------------------------------------
+	/**
+	 * pull_checkliste
+	 *
+	 * @access protected
+	 * @param String id
+	 * @param String provider
+	 * @return HttpURLConnection
+	 * @return null
+	 */
+	//--------------------------------------
+	protected static HttpURLConnection pull_checkliste(String id, String provider) {
+		error = null;
+		try {
+			String url = settings.url + "/../shorturl/"+provider+"/todos/id/" + id;
+			connect(url, 1);
+			if(http != null) {
+				String contentType = http.getHeaderField("Content-Type");
+				if (!"application/pdf".equals(contentType)) {
+					if(error == null) {
+						error = http2string(http);
+					}
+				} else {
+					return http;
+				}
+			}
+		} catch (Exception e) {
+			error = "Error: " + e.getMessage();
+		}
+		return null;
+	}
+
+	//--------------------------------------
+	/**
+	 * push_devices
+	 *
+	 * @access protected
+	 * @param String date
+	 * @param String provider
+	 * @return HttpURLConnection
+	 * @return null
+	 */
+	//--------------------------------------
+	protected static HttpURLConnection push_devices(String path, String provider) {
+		error = null;
+		try {
+			String url = settings.url+"/api.php?plugin="+settings.plugin+"&action="+provider+"&"+provider+"=import";
+			connect(url, 0);
+			if(http != null) {
+
+				File file = new File(path);
+				String mimeType = Files.probeContentType(file.toPath());
+				byte[] fileContent = Files.readAllBytes(file.toPath());
+
+				http.setDoOutput(true);
+				http.addRequestProperty("Content-Type", "multipart/form-data;boundary=*****");
+				DataOutputStream request = new DataOutputStream(http.getOutputStream());
+				request.writeBytes("--*****");
+				request.writeBytes("\r\n");
+				request.writeBytes("Content-Disposition: form-data; name=\"attachment\"; filename=\""+provider+".csv\"");
+				request.writeBytes("\r\n");
+				request.writeBytes("Content-Type: "+mimeType);
+				request.writeBytes("\r\n\r\n");
+				request.write(fileContent);
+				request.writeBytes("\r\n");
+				request.writeBytes("--*****--");
+				request.writeBytes("\r\n");
+				request.flush();
+				request.close();
+
+				int status = http.getResponseCode();
+				if(status != 200) {
+					//System.out.println(status);
+					System.out.println(http2string(http));
+					//error = http2string(http);
+				} else {
+					System.out.println(http2string(http));
+				}
+
+			}
+		} catch (Exception e) {
+			error = "Error: " + e.getMessage();
+		}
+		return null;
+	}
+
 
 }
