@@ -32,7 +32,7 @@ class taris_cloud_api extends interfaces_api
 		$this->settings = PROFILESDIR.'taris.cloud.ini';
 		$this->ini = $this->file->get_ini($this->settings);
 		$this->plugin = 'taris.cloud';
-		$this->modules = array('facilities','rooms');
+		$this->modules = array('facilities','rooms','backup','upload');
 
 		#### TODO controller
 		#require_once(CLASSDIR.'plugins/taris.cloud/class/taris.cloud.controller.class.php');
